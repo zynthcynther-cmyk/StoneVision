@@ -37,8 +37,7 @@ public class StonePlugin extends JavaPlugin implements TabExecutor {
         stoneId = StateTypes.STONE.createBlockState().getGlobalId();
         getCommand("stone").setExecutor(this);
         getCommand("stone").setTabCompleter(this);
-        PacketEvents.getAPI().getEventManager()
-                .registerListener(new StoneListener(), PacketListenerPriority.NORMAL);
+        PacketEvents.getAPI().getEventManager().registerListener(new StoneListener());
     }
 
     // ------------------------------------------------------------ command
@@ -105,6 +104,10 @@ public class StonePlugin extends JavaPlugin implements TabExecutor {
     }
 
     private class StoneListener extends PacketListenerAbstract {
+        StoneListener() {
+            super(PacketListenerPriority.NORMAL);
+        }
+
         @Override
         public void onPacketSend(PacketSendEvent event) {
             if (!stoneOn) return;
@@ -133,7 +136,7 @@ public class StonePlugin extends JavaPlugin implements TabExecutor {
                 if (!shouldHide(user)) return;
                 WrapperPlayServerBlockChange w = new WrapperPlayServerBlockChange(event);
                 if (!isAir(w.getBlockId())) {
-                    w.setBlockId(stoneId);
+                    w.setBlockState(StateTypes.STONE.createBlockState());
                     event.markForReEncode(true);
                 }
 
